@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Eyecon Number Search</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,Roboto,Segoe UI,sans-serif;
+         min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0b1221; color:#e8edf6; padding:24px; }
+  .card { width:100%; max-width:420px; background:#151d31; border:1px solid #243049;
+          border-radius:18px; padding:26px 22px; box-shadow:0 12px 40px rgba(0,0,0,.45); }
+  h1 { font-size:19px; margin:0 0 4px; }
+  p.sub { margin:0 0 20px; font-size:13px; color:#9fb0cc; }
+  label { font-size:12px; color:#9fb0cc; display:block; margin:0 0 6px; }
+  input { width:100%; font-size:20px; letter-spacing:.5px; padding:14px 14px;
+          border-radius:12px; border:1px solid #2c3a57; background:#0f1626;
+          color:#e8edf6; outline:none; }
+  input:focus { border-color:#4f8cff; }
+  button { width:100%; margin-top:16px; font-size:17px; font-weight:600; padding:15px;
+           border:none; border-radius:12px; background:#2f6bff; color:#fff; }
+  button:active { background:#2457d6; }
+  .hint { margin-top:14px; font-size:12px; color:#78879f; line-height:1.5; }
+  .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .pad button { background:#1d283f; color:#e8edf6; font-size:20px; font-weight:500;
+                margin:0; padding:14px 0; }
+  .pad button.act { background:#243049; font-size:15px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Eyecon Number Search</h1>
+    <p class="sub">Type a number with country code, then Search — opens the Eyecon profile card (name + photo).</p>
+    <label>Phone number</label>
+    <input id="num" type="tel" inputmode="tel" placeholder="+1 555 123 4567" autocomplete="off">
+    <div class="pad" id="pad"></div>
+    <button id="go">Search in Eyecon</button>
+    <div class="hint">Enter in international format (e.g. <b>+92…</b>, <b>+1…</b>). Eyecon must be installed. If nothing opens, your browser blocked the app link — allow it or use the home‑screen shortcut method.</div>
+  </div>
+<script>
+  var num = document.getElementById('num');
+  function search(){
+    var v = (num.value||'').trim();
+    if(!v){ num.focus(); return; }
+    // keep leading + and digits only
+    var cleaned = v.replace(/[^\d+]/g,'');
+    var url = 'eyecon://menifa?phone_number=' + encodeURIComponent(cleaned)
+            + '&is_contact=false&cameFrom=search';
+    window.location.href = url;
+  }
+  document.getElementById('go').addEventListener('click', search);
+  num.addEventListener('keydown', function(e){ if(e.key==='Enter') search(); });
+  // simple on-screen keypad (handy as a home-screen page)
+  var keys = ['1','2','3','4','5','6','7','8','9','+','0','⌫'];
+  var pad = document.getElementById('pad');
+  keys.forEach(function(k){
+    var b = document.createElement('button');
+    b.textContent = k; if(k==='+'||k==='⌫') b.className='act';
+    b.addEventListener('click', function(){
+      if(k==='⌫'){ num.value = num.value.slice(0,-1); }
+      else { num.value += k; }
+      num.focus();
+    });
+    pad.appendChild(b);
+  });
+</script>
+</body>
+</html>
